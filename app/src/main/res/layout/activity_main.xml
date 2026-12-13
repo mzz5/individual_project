@@ -1,0 +1,16 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+ android:id="@+id/main" android:layout_width="match_parent" android:layout_height="match_parent"
+ android:background="@drawable/menu_background" android:clickable="true" android:focusable="true" android:contentDescription="Начать рисовать">
+ <ImageButton android:id="@+id/settingsButton" android:layout_width="52dp" android:layout_height="52dp" android:layout_margin="24dp" android:background="@drawable/settings_background" android:src="@drawable/ic_settings" android:padding="13dp" android:contentDescription="Настройки"/>
+ <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:orientation="vertical" android:gravity="center" android:translationY="-12dp">
+ <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center" android:contentDescription="Рисуй!">
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Р" android:textSize="90sp" android:textStyle="bold" android:fontFamily="casual" android:textColor="#E77C61" android:rotation="-7" android:paddingHorizontal="3dp" android:importantForAccessibility="no"/>
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="и" android:textSize="90sp" android:textStyle="bold" android:fontFamily="casual" android:textColor="#E7B94F" android:rotation="4" android:paddingHorizontal="3dp" android:importantForAccessibility="no"/>
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="с" android:textSize="90sp" android:textStyle="bold" android:fontFamily="casual" android:textColor="#79A99A" android:rotation="-4" android:paddingHorizontal="3dp" android:importantForAccessibility="no"/>
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="у" android:textSize="90sp" android:textStyle="bold" android:fontFamily="casual" android:textColor="#80AFC3" android:rotation="5" android:paddingHorizontal="3dp" android:importantForAccessibility="no"/>
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="й" android:textSize="90sp" android:textStyle="bold" android:fontFamily="casual" android:textColor="#AA90BE" android:rotation="-5" android:paddingHorizontal="3dp" android:importantForAccessibility="no"/>
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="!" android:textSize="90sp" android:textStyle="bold" android:fontFamily="casual" android:textColor="#E77C61" android:rotation="9" android:paddingHorizontal="3dp" android:importantForAccessibility="no"/>
+ </LinearLayout>
+ </LinearLayout>
+ <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|center_horizontal" android:layout_marginBottom="40dp" android:text="Нажмите, чтобы начать" android:textSize="18sp" android:textColor="#736D63"/>
+</FrameLayout>

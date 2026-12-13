@@ -1,0 +1,1 @@
+<resources><style name="Theme.Project" parent="Theme.Material3.Light.NoActionBar"><item name="colorPrimary">#79A99A</item><item name="android:fontFamily">sans</item><item name="android:windowLightStatusBar">true</item><item name="android:windowActionModeOverlay">true</item><item name="android:windowBackground">#FFF9EF</item></style></resources>

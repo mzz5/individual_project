@@ -1,0 +1,20 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="360dp" android:layout_height="wrap_content"
+    android:layout_marginBottom="16dp" android:padding="12dp" android:orientation="vertical"
+    android:background="@drawable/settings_panel">
+    <ImageView android:id="@+id/drawingPreview" android:layout_width="match_parent"
+        android:layout_height="136dp" android:scaleType="fitCenter" android:background="#FFFFFF"
+        android:contentDescription="Превью рисунка"/>
+    <TextView android:id="@+id/drawingName" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="8dp"
+        android:textSize="18sp" android:textStyle="bold" android:textColor="#736D63"/>
+    <TextView android:id="@+id/drawingDate" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="3dp"
+        android:textSize="14sp" android:textColor="#9A9083"/>
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/deleteDrawingButton"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content" android:layout_height="48dp"
+        android:layout_gravity="end" android:text="Удалить"
+        android:textAllCaps="false" android:textColor="#B65345"/>
+</LinearLayout>
