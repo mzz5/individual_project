@@ -7,12 +7,13 @@ import android.view.MotionEvent
 import android.view.View
 import java.io.File
 
-class DrawingView(context: Context, attrs: AttributeSet) : View(context, attrs) {
+class DrawingView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     private data class Stroke(val path: Path, val paint: Paint)
     private var original: Bitmap? = null
     private val strokes = mutableListOf<Stroke>()
     private val area = RectF()
     private var active: Stroke? = null
+    private var wasInside = false
     var brushColor = Color.BLACK
     var brushWidth = 12f
     var erasing = false
@@ -51,8 +52,8 @@ class DrawingView(context: Context, attrs: AttributeSet) : View(context, attrs) 
         val bitmap = original ?: return false
         val scale = area.width() / bitmap.width
         if (scale <= 0f) return false
-        val x = ((event.x - area.left) / scale).coerceIn(0f, bitmap.width.toFloat())
-        val y = ((event.y - area.top) / scale).coerceIn(0f, bitmap.height.toFloat())
+        val x = (event.x - area.left) / scale
+        val y = (event.y - area.top) / scale
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 if (!area.contains(event.x, event.y)) return false
@@ -65,12 +66,18 @@ class DrawingView(context: Context, attrs: AttributeSet) : View(context, attrs) 
                     strokeJoin = Paint.Join.ROUND
                 }
                 active = Stroke(Path().apply { moveTo(x, y); lineTo(x + 0.01f, y) }, paint)
+                wasInside = true
                 strokes.add(active!!)
                 changed = true
             }
-            MotionEvent.ACTION_MOVE -> active?.path?.lineTo(x, y)
+            MotionEvent.ACTION_MOVE -> {
+                for (i in 0 until event.historySize) {
+                    addPoint(event.getHistoricalX(i), event.getHistoricalY(i))
+                }
+                addPoint(event.x, event.y)
+            }
             MotionEvent.ACTION_UP -> {
-                active?.path?.lineTo(x, y)
+                addPoint(event.x, event.y)
                 active = null
                 performClick()
                 parent.requestDisallowInterceptTouchEvent(false)
@@ -82,6 +89,27 @@ class DrawingView(context: Context, attrs: AttributeSet) : View(context, attrs) 
         }
         invalidate()
         return true
+    }
+
+    private fun addPoint(screenX: Float, screenY: Float) {
+        val stroke = active ?: return
+        if (!area.contains(screenX, screenY)) {
+            // Снаружи не рисуем и не прижимаем координаты к краю.
+            wasInside = false
+            return
+        }
+        val bitmap = original ?: return
+        val scale = area.width() / bitmap.width
+        val x = (screenX - area.left) / scale
+        val y = (screenY - area.top) / scale
+        if (wasInside) {
+            stroke.path.lineTo(x, y)
+        } else {
+            // Возвращение на холст начинает отдельный участок без перемычки.
+            stroke.path.moveTo(x, y)
+            stroke.path.lineTo(x + 0.01f, y)
+        }
+        wasInside = true
     }
 
     override fun performClick(): Boolean { super.performClick(); return true }
