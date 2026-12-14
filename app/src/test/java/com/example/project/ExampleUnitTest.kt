@@ -11,6 +11,7 @@ import org.junit.Assert.*
  */
 class ExampleUnitTest {
     @Test
+    // Выполняет стандартную проверку сложения из шаблона проекта.
     fun addition_isCorrect() {
         assertEquals(4, 2 + 2)
     }

@@ -15,9 +15,12 @@ import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class DrawingBoundsTest {
+    // Проверяет, что кисть не рисует по границе и не соединяет участки через движение снаружи.
     @Test fun brushDoesNotDrawOnBorderOrConnectAcrossOutside() = checkBounds(false)
+    // Проверяет, что ластик не стирает границу и не соединяет участки через движение снаружи.
     @Test fun eraserDoesNotEraseBorderOrConnectAcrossOutside() = checkBounds(true)
 
+    // Воспроизводит выход за холст и возвращение, затем проверяет пиксели сохранённого рисунка.
     private fun checkBounds(erase: Boolean) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.runOnMainSync {
@@ -42,6 +45,7 @@ class DrawingBoundsTest {
                 view.draw(Canvas(preview)) // Холст занимает x=50..150.
                 preview.recycle()
                 var time = 0L
+                // Передаёт элементу рисования одно касание с заданным действием и координатами.
                 fun touch(action: Int, x: Float, y: Float) {
                     val event = MotionEvent.obtain(0L, time++, action, x, y, 0)
                     try { view.onTouchEvent(event) } finally { event.recycle() }

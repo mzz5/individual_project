@@ -10,6 +10,7 @@ import java.io.File
 @RunWith(AndroidJUnit4::class)
 class DrawingDatabaseTest {
     @Test
+    // Проверяет перенос старых рисунков и операции SQLite, сохраняя исходные файлы и цвета.
     fun migrationAndCrudPreserveFilesAndColors() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val name = "test-drawings-${System.nanoTime()}.db"

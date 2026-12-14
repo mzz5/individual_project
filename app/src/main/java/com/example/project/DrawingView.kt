@@ -21,6 +21,7 @@ class DrawingView(context: Context, attrs: AttributeSet?) : View(context, attrs)
     var changed = false
         private set
 
+    // Загружает PNG в память, очищает историю штрихов и обновляет холст.
     fun load(file: File) {
         original = BitmapFactory.decodeFile(file.path)
         strokes.clear()
@@ -28,11 +29,13 @@ class DrawingView(context: Context, attrs: AttributeSet?) : View(context, attrs)
         invalidate()
     }
 
+    // Рисует исходное изображение и все штрихи текущего сеанса на переданном Canvas.
     private fun drawPicture(canvas: Canvas) {
         original?.let { canvas.drawBitmap(it, 0f, 0f, null) }
         for (stroke in strokes) canvas.drawPath(stroke.path, stroke.paint)
     }
 
+    // Вписывает рисунок в доступную область с сохранением пропорций и ограничивает рисование холстом.
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val bitmap = original ?: return
@@ -48,6 +51,7 @@ class DrawingView(context: Context, attrs: AttributeSet?) : View(context, attrs)
         canvas.restore()
     }
 
+    // Обрабатывает касания: начинает, продолжает и завершает штрих.
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val bitmap = original ?: return false
         val scale = area.width() / bitmap.width
@@ -91,6 +95,7 @@ class DrawingView(context: Context, attrs: AttributeSet?) : View(context, attrs)
         return true
     }
 
+    // Добавляет точку внутри холста; после движения снаружи начинает отдельный участок без перемычки.
     private fun addPoint(screenX: Float, screenY: Float) {
         val stroke = active ?: return
         if (!area.contains(screenX, screenY)) {
@@ -112,8 +117,10 @@ class DrawingView(context: Context, attrs: AttributeSet?) : View(context, attrs)
         wasInside = true
     }
 
+    // Сообщает Android о завершённом нажатии, в том числе для служб доступности.
     override fun performClick(): Boolean { super.performClick(); return true }
 
+    // Удаляет последний штрих текущего сеанса и обновляет изображение.
     fun undo() {
         if (strokes.isNotEmpty()) {
             strokes.removeAt(strokes.lastIndex)
@@ -122,6 +129,7 @@ class DrawingView(context: Context, attrs: AttributeSet?) : View(context, attrs)
         }
     }
 
+    // Объединяет изображение со штрихами и записывает PNG через AtomicFile.
     fun save(file: File) {
         val bitmap = original ?: return
         val result = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888)

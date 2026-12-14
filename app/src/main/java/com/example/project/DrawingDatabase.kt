@@ -20,6 +20,7 @@ class DrawingDatabase(
     private val folder: File = File(context.filesDir, "drawings")
 ) : SQLiteOpenHelper(context, name, null, 1) {
 
+    // Создаёт таблицу рисунков и переносит в неё сведения о старых PNG-файлах.
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("""
             CREATE TABLE drawings (
@@ -39,10 +40,12 @@ class DrawingDatabase(
             }
     }
 
+    // Обрабатывает повышение версии схемы БД; для первой версии изменений пока нет.
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         // В первой версии схемы обновлений пока нет.
     }
 
+    // Собирает имя файла, название, цвет бумаги и дату изменения для записи в SQLite.
     private fun valuesFor(file: File, paperColor: String) = ContentValues().apply {
         put("file_name", file.name)
         put("title", file.nameWithoutExtension)
@@ -50,11 +53,13 @@ class DrawingDatabase(
         put("updated_at", file.lastModified())
     }
 
+    // Добавляет сведения о новом рисунке в таблицу drawings.
     fun add(file: File, paperColor: String) {
         val values = valuesFor(file, paperColor)
         writableDatabase.insertOrThrow("drawings", null, values)
     }
 
+    // Читает все рисунки из БД, сначала показывая недавно изменённые.
     fun getAll(): List<DrawingRecord> {
         val drawings = mutableListOf<DrawingRecord>()
         readableDatabase.rawQuery(
@@ -71,6 +76,7 @@ class DrawingDatabase(
         return drawings
     }
 
+    // Возвращает сохранённый цвет бумаги рисунка или белый цвет при отсутствии записи.
     fun getPaperColor(file: File): String {
         readableDatabase.rawQuery(
             "SELECT paper_color FROM drawings WHERE file_name = ?", arrayOf(file.name)
@@ -79,11 +85,13 @@ class DrawingDatabase(
         }
     }
 
+    // Обновляет дату изменения рисунка в БД по текущей дате PNG-файла.
     fun updateDate(file: File) {
         val values = ContentValues().apply { put("updated_at", file.lastModified()) }
         check(writableDatabase.update("drawings", values, "file_name = ?", arrayOf(file.name)) == 1)
     }
 
+    // Удаляет запись рисунка из БД; сам PNG удаляется отдельно.
     fun delete(file: File) {
         writableDatabase.delete("drawings", "file_name = ?", arrayOf(file.name))
     }

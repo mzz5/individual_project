@@ -33,6 +33,7 @@ class MainActivity : AppCompatActivity() {
     private var drawingFile: File? = null
     private var drawingView: DrawingView? = null
 
+    // Подготавливает окно и БД, восстанавливает экран и настраивает системную кнопку «Назад».
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.getInsetsController(window, window.decorView).apply {
@@ -54,6 +55,7 @@ class MainActivity : AppCompatActivity() {
             else -> showMenu()
         }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            // Возвращает к предыдущему меню или обрабатывает выход с текущего экрана.
             override fun handleOnBackPressed() {
                 when (currentScreen) {
                     "gallery", "newCanvas" -> showCanvasMenu()
@@ -65,6 +67,7 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
+    // Показывает главное меню и назначает действия для запуска и настроек.
     private fun showMenu() {
         currentScreen = "menu"
         setContentView(R.layout.activity_main)
@@ -74,6 +77,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Открывает выбор между новым холстом и сохранёнными рисунками.
     private fun showCanvasMenu() {
         currentScreen = "canvasMenu"
         setContentView(R.layout.activity_canvas_menu)
@@ -86,6 +90,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Показывает параметры нового холста, проверяет название и создаёт PNG с записью в БД.
     private fun showNewCanvas() {
         currentScreen = "newCanvas"
         setContentView(R.layout.activity_new_canvas)
@@ -133,6 +138,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Открывает рисунок для редактирования и подключает кнопки инструментов.
     private fun showCanvasPreview(file: File) {
         currentScreen = "canvasPreview"
         drawingFile = file
@@ -144,6 +150,7 @@ class MainActivity : AppCompatActivity() {
         canvas.load(file)
         val brush = findViewById<TextView>(R.id.brushButton)
         val eraser = findViewById<TextView>(R.id.eraserButton)
+        // Переключает кисть и ластик и выделяет выбранный инструмент.
         fun selectTool(erase: Boolean) {
             canvas.erasing = erase
             brush.alpha = if (erase) 0.45f else 1f
@@ -174,6 +181,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.canvasPreviewBackButton).setOnClickListener { leaveCanvas() }
     }
 
+    // Сохраняет изменения рисунка и дату в БД; при ошибке возвращает false.
     private fun saveDrawing(): Boolean {
         val canvas = drawingView ?: return true
         val file = drawingFile ?: return true
@@ -187,7 +195,9 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // При необходимости запрашивает подтверждение, затем сохраняет рисунок и выходит в галерею.
     private fun leaveCanvas() {
+        // Переходит в галерею только после успешного сохранения рисунка.
         fun saveAndLeave() {
             if (saveDrawing()) {
                 drawingView = null
@@ -203,11 +213,13 @@ class MainActivity : AppCompatActivity() {
         } else saveAndLeave()
     }
 
+    // Пытается сохранить открытый рисунок, когда окно теряет активность.
     override fun onPause() {
         super.onPause()
         if (currentScreen == "canvasPreview") saveDrawing()
     }
 
+    // Загружает рисунки из БД и создаёт карточки с открытием, удалением и статистикой.
     private fun showGallery() {
         currentScreen = "gallery"
         setContentView(R.layout.activity_gallery)
@@ -266,6 +278,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Показывает общие настройки и сохраняет изменения переключателей.
     private fun showSettings() {
         currentScreen = "settings"
         setContentView(R.layout.activity_settings)
@@ -292,6 +305,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Включает или отключает запрет автоматического выключения экрана по настройке.
     private fun applyKeepScreenOn() {
         if (preferences.getBoolean("keepScreenOn", false)) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -300,11 +314,13 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Закрывает соединение с БД при уничтожении окна.
     override fun onDestroy() {
         database.close()
         super.onDestroy()
     }
 
+    // Запоминает текущий экран и имя открытого рисунка для восстановления окна.
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("currentScreen", currentScreen)
         outState.putString("drawingFile", drawingFile?.name)
